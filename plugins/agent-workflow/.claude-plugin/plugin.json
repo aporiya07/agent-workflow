@@ -1,0 +1,5 @@
+{
+  "name": "agent-workflow",
+  "version": "0.1.0",
+  "description": "Delegate bounded coding work to Codex and report verified checks and review findings."
+}

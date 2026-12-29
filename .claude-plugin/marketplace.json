@@ -1,0 +1,16 @@
+{
+  "name": "aporiya07-workflows",
+  "owner": {
+    "name": "AP"
+  },
+  "metadata": {
+    "description": "Reusable Claude Code workflows for implementation, delegation, and verification."
+  },
+  "plugins": [
+    {
+      "name": "agent-workflow",
+      "source": "./plugins/agent-workflow",
+      "description": "Route coding work to Claude or Codex and verify the result before handoff."
+    }
+  ]
+}
