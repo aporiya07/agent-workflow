@@ -20,7 +20,7 @@ Claude chooses the route based on the request and the current context. To explic
 
 Keep the Claude Code extension as your main UI if you use VS Code. For Codex delegation, install Node.js 18.18 or higher, Git for Windows on native Windows, and the local Codex CLI. Verify the sign-in with `codex login status`. Muse remains optional for a separate acceptance or test-gap review.
 
-After this marketplace is published to GitHub, use the following in an interactive Claude Code session. Replace the GitHub owner and repo if you publish under a different path. Choose user scope for both plugins.
+Use the following in an interactive Claude Code session. Replace the GitHub owner and repo if you publish your own copy. Choose user scope for both plugins.
 
 ```text
 /plugin marketplace add openai/codex-plugin-cc
@@ -54,6 +54,12 @@ if (-not (Test-Path -LiteralPath $workflowRulePath)) {
 3. To prove the plumbing is working independently of Claude's routing decision, run `/codex:rescue --fresh --wait Read only. Find the documented test command and cite its source file.`
 4. Try `/agent-workflow:ship <your task>` with a small test branch. Check the returned file list, test results, review findings, and any Codex job details. Use `/codex:status` and `/codex:result` to inspect delegated jobs when applicable.
 
+## Troubleshooting
+
+**Codex reports that a model "is not supported when using Codex with a ChatGPT account".** The Codex CLI may be older than the model in your Codex configuration requires. Run `codex update`, confirm the new version with `codex --version`, and retry. If the error remains, choose a model your account can use.
+
+**A Codex job stops at "Turn started" and never returns a result.** Check whether another Claude session in the same checkout ended while the job was running. When a session ends, the Codex plugin's `SessionEnd` hook tries to shut down the Codex runtime shared by that checkout without checking whether another session is using it. Run the job again with one Claude session per checkout, or give each session its own Git worktree.
+
 ## Use it in new and existing projects
 
 Install the marketplace at user scope once. Open any repo in a local Claude Code session and the plugin is available, subject to project settings. Add a short root `AGENTS.md` to each new project, or merge the template's useful sections with existing instructions. Verify dependencies, working directories, test commands, and CI checks in the actual repository. If Claude's project `CLAUDE.md` takes precedence, add an `@AGENTS.md` import there or enable reading both.
@@ -73,15 +79,16 @@ claude plugin validate ./plugins/agent-workflow
 
 To test the marketplace locally, add its absolute directory via `/plugin marketplace add <path>` from Claude Code, install the plugin at user scope, and run the smoke tests above.
 
-When you're ready to publish this directory as a public repo, review the staged files before committing. Publish only the workflow files and templates. Keep private project instructions, CLI state, credentials, and real project data in their existing locations.
+To release a change, update the plugin version and review the staged files before committing. Publish only the workflow files and templates. Keep private project instructions, CLI state, credentials, and real project data in their existing locations.
 
 ```powershell
-git init -b main
 git add -- .claude-plugin plugins templates README.md
-git diff --cached --stat
-git commit -m "Publish reusable Claude and Codex workflow"
-gh repo create aporiya07/agent-workflow --public --source . --remote origin --push
+git diff --cached
+git commit -m "Describe the change"
+git push
 ```
+
+To publish your own copy from a directory without a Git repo, run `git init -b main` first. In place of `git push`, run `gh repo create <owner>/agent-workflow --public --source . --remote origin --push`.
 
 To use the same marketplace name and commands from another GitHub address, change the GitHub source in the add command. The marketplace identifier `aporiya07-workflows` comes from its manifest.
 
