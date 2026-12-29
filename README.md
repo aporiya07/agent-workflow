@@ -60,6 +60,14 @@ if (-not (Test-Path -LiteralPath $workflowRulePath)) {
 
 **A Codex job stops at "Turn started" and never returns a result.** Check whether another Claude session in the same checkout ended while the job was running. When a session ends, the Codex plugin's `SessionEnd` hook tries to shut down the Codex runtime shared by that checkout without checking whether another session is using it. Run the job again with one Claude session per checkout, or give each session its own Git worktree.
 
+**Codex starts its own Claude session, and the job runs long or times out.** This can happen when your Codex instructions, such as `~/.codex/AGENTS.md`, tell Codex to delegate work to Claude Code. The ship skill begins its Codex requests with "Claude Code started this task." To make Codex act on that, add this line to the same instructions file:
+
+```text
+If Claude Code started this task, do the work directly and don't call Claude.
+```
+
+When you run `/codex:rescue` yourself, begin the request with "Claude Code started this task."
+
 ## Use it in new and existing projects
 
 Install the marketplace at user scope once. Open any repo in a local Claude Code session and the plugin is available, subject to project settings. Add a short root `AGENTS.md` to each new project, or merge the template's useful sections with existing instructions. Verify dependencies, working directories, test commands, and CI checks in the actual repository. If Claude's project `CLAUDE.md` takes precedence, add an `@AGENTS.md` import there or enable reading both.
